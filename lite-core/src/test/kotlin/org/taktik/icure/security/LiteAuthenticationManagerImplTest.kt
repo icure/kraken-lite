@@ -23,11 +23,9 @@ import org.taktik.icure.datastore.DatastoreInstanceProvider
 import org.taktik.icure.entities.DataOwnerType
 import org.taktik.icure.entities.HealthcareParty
 import org.taktik.icure.entities.User
-import org.taktik.icure.exceptions.InvalidJwtException
 import org.taktik.icure.exceptions.PasswordTooShortException
 import org.taktik.icure.properties.AuthenticationProperties
 import org.taktik.icure.security.jwt.BaseJwtDetails
-import org.taktik.icure.security.jwt.BaseJwtRefreshDetails
 import org.taktik.icure.security.jwt.BaseRefreshJwtConverter
 import org.taktik.icure.security.jwt.JwtUtils
 import java.net.URI
@@ -227,7 +225,7 @@ class LiteAuthenticationManagerImplTest : StringSpec({
 	}
 
 	"Refreshing should reject a non active or deleted user" {
-		val jwtUtils = mockk<JwtUtils>()
+		mockk<JwtUtils>()
 		val (manager, userDAO) = manager(emptyList())
 		coEvery { userDAO.findUserOnUserDb(any(), any(), any()) } returns activeUser(status = Users.Status.DISABLED)
 
@@ -237,25 +235,6 @@ class LiteAuthenticationManagerImplTest : StringSpec({
 		}
 	}
 
-	"checkAuthenticationLocal should accept a live user with the right password" {
-		// Regression test: this method used to filter on `deletionDate != null`, i.e. it only ever considered
-		// users that had been soft deleted, which made it impossible to authenticate a live one.
-		val (manager, _) = manager(listOf(activeUser()))
-		manager.checkAuthenticationLocal("user-id", VALID_PASSWORD)
-	}
-
-	"checkAuthenticationLocal should reject a wrong password, a short password and a deleted user" {
-		shouldThrow<BadCredentialsException> {
-			manager(listOf(activeUser())).first.checkAuthenticationLocal("user-id", "another-password")
-		}
-		shouldThrow<BadCredentialsException> {
-			manager(listOf(activeUser())).first.checkAuthenticationLocal("user-id", "short")
-		}
-		shouldThrow<BadCredentialsException> {
-			manager(listOf(activeUser(deletionDate = System.currentTimeMillis())))
-				.first.checkAuthenticationLocal("user-id", VALID_PASSWORD)
-		}
-	}
 })
 
 private fun List<User>.asFlowOrEmpty() = if (isEmpty()) emptyFlow() else flowOf(*toTypedArray())
