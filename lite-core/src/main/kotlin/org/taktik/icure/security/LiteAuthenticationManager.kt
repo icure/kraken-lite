@@ -86,25 +86,6 @@ class LiteAuthenticationManagerImpl(
 		) to jwtRefreshDetails.jwtDuration
 	}
 
-	override suspend fun checkAuthenticationLocal(fullGroupAndId: String, password: String) {
-		if (password.length < authenticationProperties.minPasswordLength && !password.matches(TOKEN_REGEX)) {
-			throw BadCredentialsException("Password too short")
-		}
-		val datastoreInformation = datastoreInstanceProvider.getInstanceAndGroup()
-		return listOfNotNull(userDAO.findUserOnUserDb(datastoreInformation, fullGroupAndId, false))
-			.filter { it.status == Users.Status.ACTIVE && it.deletionDate == null }.toSet()
-			.sortedWith(compareBy({ it.groupId }, { it.id }))
-			.let { candidates ->
-				candidates.fold(false) { result, candidate ->
-					result || isPasswordValid(candidate, password).isSuccess()
-				}.let { result ->
-					if (!result) {
-						throw BadCredentialsException("Invalid username or password")
-					}
-				}
-			}
-	}
-
 	override suspend fun authenticateWithUsernameAndPassword(
 		authentication: Authentication,
 		groupId: String?,
@@ -140,24 +121,30 @@ class LiteAuthenticationManagerImpl(
 				"Only UsernamePasswordAuthenticationToken is supported"
 			)
 		)
-		val users = (
-				(userDAO.findUserOnUserDb(datastoreInformation, username, false)?.let { listOf(it) } ?: emptyList())
-						+ try {
+		val users = buildList {
+			addAll(userDAO.findUserOnUserDb(datastoreInformation, username, false)?.let { listOf(it) } ?: emptyList())
+			addAll(
+				try {
 					userDAO.listUsersByUsername(datastoreInformation, username).toList()
 				} catch (_: Exception) {
 					emptyList()
 				}
-						+ try {
+			)
+			addAll(
+				try {
 					userDAO.listUsersByEmail(datastoreInformation, username).toList()
 				} catch (_: Exception) {
 					emptyList()
 				}
-						+ try {
+			)
+			addAll(
+				try {
 					userDAO.listUsersByPhone(datastoreInformation, username).toList()
 				} catch (_: Exception) {
 					emptyList()
 				}
-				)
+			)
+		}
 			.filter { it.status == Users.Status.ACTIVE && it.deletionDate == null }
 			.toList()
 			.sortedBy { it.id }
