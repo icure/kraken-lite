@@ -1,6 +1,6 @@
 [versions]
 sonarqube = "3.3"
-kmehr = "26.11.2-g4f42f511b4"
+kmehr = "26.12.0-g24efbc69fa"
 kotest = "5.9.1"
 logback = "1.5.25"
 
