@@ -78,13 +78,10 @@ configurations {
 // This is needed for the dependency resolution of the kmehr module, when present.
 configurations.all {
 	resolutionStrategy.dependencySubstitution {
-		substitute(module("kmehr-module.kraken-common:core")).using(project(":kraken-common:core"))
-		substitute(module("org.taktik.icure:logic")).using(project(":kraken-common:logic"))
-		substitute(module("org.taktik.icure:mapper")).using(project(":kraken-common:mapper"))
-		substitute(module("org.taktik.icure:dto")).using(project(":kraken-common:dto"))
-		substitute(module("org.taktik.icure:dao")).using(project(":kraken-common:dao"))
-		substitute(module("org.taktik.icure:domain")).using(project(":kraken-common:domain"))
-		substitute(module("org.taktik.icure:utils")).using(project(":kraken-common:utils"))
+		listOf("utils", "domain", "dto", "dao", "logic", "jwt", "mapper", "core", "service").forEach { name ->
+			substitute(module("kmehr-module.kraken-common:$name")).using(project(":kraken-common:$name"))
+			substitute(module("org.taktik.icure:$name")).using(project(":kraken-common:$name"))
+		}
 	}
 }
 
