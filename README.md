@@ -1,5 +1,13 @@
 # Kraken Lite
-This is a lite, open-source version of kraken, the backend for [cardinal SDK](https://github.com/icure/cardinal-sdk).
+
+![backend](https://img.shields.io/badge/backend-1f6feb)
+![kraken](https://img.shields.io/badge/kraken-7c3aed)
+![cardinal](https://img.shields.io/badge/cardinal-7c3aed)
+![kotlin](https://img.shields.io/badge/kotlin-555555)
+[![version](https://img.shields.io/github/v/tag/icure/kraken-lite?label=version)](https://github.com/icure/kraken-lite/tags)
+[![license](https://img.shields.io/github/license/icure/kraken-lite)](LICENSE)
+
+ This is a lite, open-source version of kraken, the backend for [cardinal SDK](https://github.com/icure/cardinal-sdk).
 
 > [!NOTE]
 > Unless you have specific needs for a local installations you might want to instead use the [Cardinal Cockpit](https://cockpit.icure.dev/) to setup a free-for-development environment on our cloud.
